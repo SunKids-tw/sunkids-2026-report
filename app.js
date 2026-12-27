@@ -62,27 +62,29 @@
     svg('ellipse', { cx: 40, cy: 45, rx: 2.6, ry: 4, fill: '#34383f' }), svg('ellipse', { cx: 60, cy: 45, rx: 2.6, ry: 4, fill: '#34383f' }),
     svg('path', { d: 'M37 56 Q50 68 63 56', fill: 'none', stroke: '#34383f', 'stroke-width': 3, 'stroke-linecap': 'round' })];
 
+  // [中文名稱, 英文小字, 說明]
   const BADGES = {
-    full: ['全勤傳說', '12 個月都有來上課'],
-    theme: ['主題魔法師', '參加 5 堂以上主題課'],
-    hundred: ['百堂大魔王', '全年上滿 100 堂課'],
-    one: ['一對一火力全開', '完成 50 堂以上一對一'],
-    group: ['團班衝刺火箭', '參加 20 堂以上團班'],
-    v4: ['四人神隊友', '參加 10 堂以上 1v4'],
-    foreign: ['世界聊天王', '和外師上滿 20 堂課'],
-    steady: ['續航力滿格', '有 6 個月以上來上課'],
-    explore: ['好奇心探險家', '今年參加過主題課'],
-    shine: ['閃閃發光小太陽', '今年一起學英文'],
+    full: ['全勤星冠', 'Perfect Year', '12 個月都有來上課'],
+    theme: ['奇想之星', 'Theme Master', '參加 5 堂以上主題課'],
+    hundred: ['百堂星耀', '100 Club', '全年上滿 100 堂課'],
+    one: ['專注之星', 'Focus Star', '完成 50 堂以上一對一'],
+    group: ['共學之星', 'Team Star', '參加 20 堂以上團班'],
+    v4: ['默契之星', 'Best Teammate', '參加 10 堂以上 1v4'],
+    foreign: ['世界之星', 'Global Speaker', '和外師上滿 20 堂課'],
+    steady: ['恆光之星', 'Steady Star', '有 6 個月以上來上課'],
+    explore: ['探索之星', 'Explorer', '今年參加過主題課'],
+    shine: ['初光之星', 'Rising Star', '今年一起學英文'],
   };
   const TYPES = {
-    weekend: ['週末衝刺王', '一半以上的課都在週末，放假也不忘充電！'],
-    morning: ['早鳥學習家', '一半以上的課都在早上，一早就開口說英文！'],
-    noon: ['午後能量派', '一半以上的課都在下午，越上越有精神！'],
-    evening: ['放學開麥派', '一半以上的課在傍晚 5 點到晚上 8 點，放學後換你開麥！'],
-    night: ['夜光學習家', '一半以上的課在晚上 8 點以後，越晚越閃亮！'],
-    mix: ['百變時間魔法師', '上課時間靈活多變，每個時段都難不倒你！'],
+    weekend: ['週末學習家', 'Weekend Star', '一半以上的課都在週末。'],
+    morning: ['晨光學習家', 'Early Bird', '一半以上的課都在早上。'],
+    noon: ['暖陽學習家', 'Sunny Learner', '一半以上的課都在下午。'],
+    evening: ['晚霞學習家', 'Sunset Learner', '一半以上的課在傍晚 5 點到晚上 8 點。'],
+    night: ['星空學習家', 'Night Owl', '一半以上的課在晚上 8 點以後。'],
+    mix: ['自在學習家', 'Free Spirit', '上課時間很彈性，不固定在某個時段。'],
   };
 
+  const en = t => { const e = el('span', 'en', t); e.lang = 'en'; return e; };
   const pic = (src, w, h, cls = '') => { const i = el('img', cls); i.src = `img/${src}.webp?v=4`; i.width = w; i.height = h; i.alt = ''; return i; };
   // 老師照片合併在一張圖，加密資料裡只寫第幾格（每列 8 格）；沒有照片就顯示名字的第一個字母
   function facePic(i, name) {
@@ -123,7 +125,7 @@
     if (h.min) add('學習時間', h.min < 60 ? h.min : Math.round(h.min / 60), h.min < 60 ? '分鐘' : '小時');
     if (r.tn) add('一起上課的老師', r.tn, '位');
     if (h.month) add('最認真的月份', `${h.month[0].join('、')} 月`, h.month[0].length > 1 ? `各 ${h.month[1]} 堂` : `${h.month[1]} 堂`, true);
-    return [block('我的學習節奏', el('div', 'type', el('p', 'name', type[0]), el('p', '', type[1])), list)];
+    return [block('我的學習節奏', el('div', 'type', el('p', 'name', type[0]), en(type[1]), el('p', '', type[2])), list)];
   }
 
   function show(r) {
@@ -159,7 +161,7 @@
       : el('p', 'note', '今年還沒有參加主題課。每個月都有新主題，歡迎來玩！');
 
     const badges = el('ul', 'badges', ...r.badges.filter(b => BADGES[b]).map(b => {
-      const [n, d] = BADGES[b]; return el('li', '', pic(`badge-${b}`, 320, 320), el('b', '', n), el('span', '', d));
+      const [n, e, d] = BADGES[b]; return el('li', '', pic(`badge-${b}`, 320, 320), el('b', '', n), en(e), el('span', '', d));
     }));
 
     const back = el('button', '', '查詢另一位學生'); back.type = 'button';
