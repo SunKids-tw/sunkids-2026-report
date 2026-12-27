@@ -63,17 +63,27 @@
     svg('path', { d: 'M37 56 Q50 68 63 56', fill: 'none', stroke: '#34383f', 'stroke-width': 3, 'stroke-linecap': 'round' })];
 
   const BADGES = {
-    full: ['全年不缺課', '12 個月都有來上課'],
-    theme: ['主題課達人', '參加 5 堂以上主題課'],
-    hundred: ['百堂達人', '全年上滿 100 堂課'],
-    one: ['一對一專注星', '完成 50 堂以上一對一'],
-    group: ['團班之星', '參加 20 堂以上團班'],
-    v4: ['1v4 好隊友', '參加 10 堂以上 1v4'],
-    foreign: ['外師交流家', '和外師上滿 20 堂課'],
-    shine: ['閃亮之星', '今年一起學英文'],
+    full: ['全勤傳說', '12 個月都有來上課'],
+    theme: ['主題魔法師', '參加 5 堂以上主題課'],
+    hundred: ['百堂大魔王', '全年上滿 100 堂課'],
+    one: ['一對一火力全開', '完成 50 堂以上一對一'],
+    group: ['團班衝刺火箭', '參加 20 堂以上團班'],
+    v4: ['四人神隊友', '參加 10 堂以上 1v4'],
+    foreign: ['世界聊天王', '和外師上滿 20 堂課'],
+    steady: ['續航力滿格', '有 6 個月以上來上課'],
+    explore: ['好奇心探險家', '今年參加過主題課'],
+    shine: ['閃閃發光小太陽', '今年一起學英文'],
+  };
+  const TYPES = {
+    weekend: ['週末衝刺王', '一半以上的課都在週末，放假也不忘充電！'],
+    morning: ['早鳥學習家', '一半以上的課都在早上，一早就開口說英文！'],
+    noon: ['午後能量派', '一半以上的課都在下午，越上越有精神！'],
+    evening: ['放學開麥派', '一半以上的課在傍晚 5 點到晚上 8 點，放學後換你開麥！'],
+    night: ['夜光學習家', '一半以上的課在晚上 8 點以後，越晚越閃亮！'],
+    mix: ['百變時間魔法師', '上課時間靈活多變，每個時段都難不倒你！'],
   };
 
-  const pic = (src, w, h, cls = '') => { const i = el('img', cls); i.src = `img/${src}.webp`; i.width = w; i.height = h; i.alt = ''; return i; };
+  const pic = (src, w, h, cls = '') => { const i = el('img', cls); i.src = `img/${src}.webp?v=4`; i.width = w; i.height = h; i.alt = ''; return i; };
   // 老師照片合併在一張圖，加密資料裡只寫第幾格（每列 8 格）；沒有照片就顯示名字的第一個字母
   function facePic(i, name) {
     const d = el('div', 'face'); d.setAttribute('aria-hidden', 'true');
@@ -98,6 +108,22 @@
     const li = el('li', '', el('span', 'k', name), el('span', 'v', String(count), el('small', '', '堂'), el('span', 'p', pct(share, count))), bar);
     if (detail) li.append(el('span', 'd', detail));
     return li;
+  }
+
+  function clock(t) {
+    const [h, m] = t.split(':').map(Number);
+    return `${h < 12 ? '早上' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上'} ${h > 12 ? h - 12 : h} 點${m === 30 ? '半' : m ? ` ${m} 分` : ''}`;
+  }
+  function rhythm(r) {
+    const h = r.rh, type = h && TYPES[h.type]; if (!type) return [];
+    const list = el('dl', 'rhythm'), add = (k, big, unit, wide) => list.append(el('div', wide ? 'wide' : '', el('dt', '', k), el('dd', '', el('b', '', String(big)), unit)));
+    if (h.slot) add('最常上課的時間', `星期${'日一二三四五六'[h.slot[0]]}${clock(h.slot[1])}`, `上了 ${h.slot[2]} 堂`, true);
+    if (h.per) add(`平均每${h.per[0]}`, h.per[1], '堂');
+    if (h.streak > 1) add('最長連續上課', h.streak, '週');
+    if (h.min) add('學習時間', h.min < 60 ? h.min : Math.round(h.min / 60), h.min < 60 ? '分鐘' : '小時');
+    if (r.tn) add('一起上課的老師', r.tn, '位');
+    if (h.month) add('最認真的月份', `${h.month[0].join('、')} 月`, h.month[0].length > 1 ? `各 ${h.month[1]} 堂` : `${h.month[1]} 堂`, true);
+    return [block('我的學習節奏', el('div', 'type', el('p', 'name', type[0]), el('p', '', type[1])), list)];
   }
 
   function show(r) {
@@ -142,6 +168,7 @@
       el('p', 'note', '課程統計到 2026 年 12 月 26 日。' + (r.names.length > 1 ? '兄弟姊妹共用同一個帳號，所以這份年報是大家合起來的紀錄。' : '')), back);
 
     report.replaceChildren(pic('cheer', 1200,675, 'cheer'), top, block('上了哪些課', kinds), ...(r.teacher.length ? [block(r.teacher.length > 1 ? `最常上課的老師前 ${r.teacher.length} 名` : '最常上課的老師', teachers)] : []),
+      ...rhythm(r),
       block('每個月的小太陽', suns, el('p', 'note', `有上課的月份會亮起來，今年亮了 ${lit} 個。`)),
       block('參加過的月主題', themes), block('獲得的徽章', badges), end);
     login.hidden = true; report.hidden = false; scrollTo(0, 0); h1.focus({ preventScroll: true });

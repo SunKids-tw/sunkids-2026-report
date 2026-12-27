@@ -15,10 +15,11 @@ h1, h2 { line-height: 1.3; text-wrap: balance; }
 img { display: block; max-width: 100%; height: auto; }
 
 /* 查詢頁 */
+.cover { position: relative; }
 .scene { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .entry { padding: 20px 24px 48px; }
-.logo { width: 148px; }
-.kicker { margin-top: 16px; font: 600 14px/1.4 var(--num); letter-spacing: .04em; color: #1f7f96; }
+.cover .logo { position: absolute; left: 2.4%; top: 2.6%; width: 23%; }
+.kicker { margin-top: 4px; font: 600 14px/1.4 var(--num); letter-spacing: .04em; color: #1f7f96; }
 .entry h1 { font: 600 38px/1.15 var(--num); margin-top: 4px; }
 .tagline { margin-top: 10px; font-size: 19px; font-weight: 700; }
 .lead { color: var(--soft); margin-top: 2px; }
@@ -68,6 +69,17 @@ button { font: 700 18px var(--tc); color: var(--ink); cursor: pointer; border-ra
 .teachers b { display: block; font-size: 20px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
 .teachers .r1 b { font-size: 26px; }
 .teachers div > span { color: var(--soft); font-size: 15px; }
+
+.type { padding: 16px 18px; border-radius: 16px; background: #dff5fa; }
+.type .name { font-size: 26px; font-weight: 800; line-height: 1.3; }
+.rhythm { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; margin: 6px 0 0; }
+.rhythm div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.rhythm .wide { grid-column: 1 / -1; }
+.rhythm div:last-child { border: 0; }
+.rhythm dt { color: var(--soft); font-size: 15px; }
+.rhythm dd { margin: 0; }
+.rhythm b { margin-right: 6px; font: 600 32px/1.25 var(--num); }
+.rhythm .wide b { font: 800 22px/1.4 var(--num), var(--tc); font-family: "Fredoka", var(--tc); margin-right: 10px; }
 
 .suns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 6px; margin: 0 0 10px; padding: 0; list-style: none; text-align: center; font-size: 14px; }
 .suns svg { display: block; width: 100%; max-width: 50px; margin: 0 auto 2px; }
