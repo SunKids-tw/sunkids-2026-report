@@ -85,12 +85,12 @@
   };
 
   const en = t => { const e = el('span', 'en', t); e.lang = 'en'; return e; };
-  const pic = (src, w, h, cls = '') => { const i = el('img', cls); i.src = `img/${src}.webp?v=4`; i.width = w; i.height = h; i.alt = ''; return i; };
-  // 老師照片合併在一張圖，加密資料裡只寫第幾格（每列 8 格）；沒有照片就顯示名字的第一個字母
-  function facePic(i, name) {
+  const pic = (src, w, h, cls = '') => { const i = el('img', cls); i.src = `img/${src}.webp?v=5`; i.width = w; i.height = h; i.alt = ''; return i; };
+  // 老師照片合併在一張圖，加密資料裡只寫第幾格（每列 8 格）；沒有照片（離職老師）就顯示共用的老師插圖
+  function facePic(i) {
     const d = el('div', 'face'); d.setAttribute('aria-hidden', 'true');
     if (i >= 0) d.style.backgroundPosition = `${-(i % 8)}em ${-Math.floor(i / 8)}em`;
-    else { d.classList.add('none'); d.append(el('span', '', name[0])); }
+    else d.classList.add('none');
     return d;
   }
   // 各類課程的百分比，加起來剛好 100
@@ -145,7 +145,7 @@
     const tc = r.tc || [];
     const teachers = el('ol', 'teachers', ...r.teacher.map((name, i) => {
       const rank = tc.length ? tc.indexOf(tc[i]) + 1 : i + 1;   // 堂數相同就同名次
-      const li = el('li', `r${rank}`, el('span', 'rank', String(rank)), facePic(r.tp?.[i] ?? -1, name), el('div', '', el('b', '', name)));
+      const li = el('li', `r${rank}`, el('span', 'rank', String(rank)), facePic(r.tp?.[i] ?? -1), el('div', '', el('b', '', name)));
       if (tc[i]) li.lastChild.append(el('span', '', `${tc[i]} 堂，佔全部的 ${pct(Math.round(tc[i] / r.total * 100), tc[i])}`));
       return li;
     }));

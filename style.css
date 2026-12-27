@@ -59,13 +59,14 @@ button { font: 700 18px var(--tc); color: var(--ink); cursor: pointer; border-ra
 .bar svg { display: block; width: 100%; height: 100%; }
 
 .teachers { margin: 0; padding: 0; list-style: none; }
-.teachers li { --medal: #ffd21a; display: grid; grid-template-columns: 34px auto 1fr; align-items: center; gap: 14px; padding: 10px 0; }
+.teachers li { --medal: #ffd21a; position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 4px 0; }
 .teachers .r2 { --medal: #cdd4dc; } .teachers .r3 { --medal: #eda866; }
-.rank { width: 34px; height: 34px; border-radius: 50%; background: var(--medal); font: 600 20px/34px var(--num); text-align: center; }
-.face { font-size: 68px; width: 1em; height: 1em; border-radius: 50%; box-shadow: 0 0 0 3px var(--medal); background: #f4f1e8 url(img/teachers.webp) 0 0 / 8em auto no-repeat; }
-.teachers .r1 .face { font-size: 92px; }
-.face.none { background-image: none; display: grid; place-items: center; }
-.face.none span { font: 600 .42em/1 var(--num); }
+.rank { position: absolute; z-index: 1; left: 0; top: 12px; width: 34px; height: 34px; border-radius: 50%; background: var(--medal); font: 600 20px/34px var(--num); text-align: center; }
+.face { position: relative; font-size: 74px; width: 1em; height: 1em; margin: .36em .235em .24em; border-radius: 50%; background: #f4f1e8 url(img/teachers.webp?v=2) 0 0 / 8em auto no-repeat; }
+.teachers .r1 .face { font-size: 94px; margin-bottom: .39em; }
+.face::after { content: ""; position: absolute; left: -.235em; top: -.358em; width: 1.47em; height: 1.746em; background: url(img/frame-1.webp) center / 100% 100% no-repeat; }
+.r2 .face::after { background-image: url(img/frame-2.webp); } .r3 .face::after { background-image: url(img/frame-3.webp); }
+.face.none { background: url(img/teacher.webp) center / cover no-repeat; }
 .teachers b { display: block; font-size: 20px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
 .teachers .r1 b { font-size: 26px; }
 .teachers div > span { color: var(--soft); font-size: 15px; }
