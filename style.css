@@ -39,6 +39,7 @@ button { font: 700 18px var(--tc); color: var(--ink); cursor: pointer; border-ra
 .top .sub { font-weight: 600; }
 .total { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; font-size: 20px; font-weight: 700; }
 .total b { font: 600 92px/.95 var(--num); font-variant-numeric: tabular-nums; }
+.since { font-weight: 600; margin-top: 8px; }
 .block { padding: 32px 24px 0; }
 .block h2 { font-size: 22px; font-weight: 800; margin-bottom: 14px; }
 .note { color: var(--soft); font-size: 15px; }
@@ -49,16 +50,22 @@ button { font: 700 18px var(--tc); color: var(--ink); cursor: pointer; border-ra
 .kinds .k { font-weight: 700; }
 .kinds .v { font: 600 30px/1 var(--num); font-variant-numeric: tabular-nums; }
 .kinds .v small { font: 500 15px var(--tc); margin-left: 4px; }
+.kinds .p { display: inline-block; min-width: 62px; margin-left: 10px; font-size: 20px; text-align: right; color: var(--soft); }
 .kinds .d { grid-column: 1 / -1; color: var(--soft); font-size: 15px; }
 .bar { grid-column: 1 / -1; height: 10px; margin-top: 8px; border-radius: 5px; background: #f4f1e8; overflow: hidden; }
 .bar svg { display: block; width: 100%; height: 100%; }
 
-.facts { display: grid; gap: 18px; margin: 0; }
-.teacher { display: flow-root; }
-.face { float: left; width: 88px; height: 88px; margin: 3px 16px 3px 3px; border-radius: 50%; box-shadow: 0 0 0 3px var(--yellow); background: #f4f1e8 url(img/teachers.webp) 0 0 / 704px auto no-repeat; }
-.facts dt { color: var(--soft); font-size: 15px; }
-.facts dd { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
-.facts dd small { display: block; font-size: 15px; font-weight: 400; color: var(--soft); }
+.teachers { margin: 0; padding: 0; list-style: none; }
+.teachers li { --medal: #ffd21a; display: grid; grid-template-columns: 34px auto 1fr; align-items: center; gap: 14px; padding: 10px 0; }
+.teachers .r2 { --medal: #cdd4dc; } .teachers .r3 { --medal: #eda866; }
+.rank { width: 34px; height: 34px; border-radius: 50%; background: var(--medal); font: 600 20px/34px var(--num); text-align: center; }
+.face { font-size: 68px; width: 1em; height: 1em; border-radius: 50%; box-shadow: 0 0 0 3px var(--medal); background: #f4f1e8 url(img/teachers.webp) 0 0 / 8em auto no-repeat; }
+.teachers .r1 .face { font-size: 92px; }
+.face.none { background-image: none; display: grid; place-items: center; }
+.face.none span { font: 600 .42em/1 var(--num); }
+.teachers b { display: block; font-size: 20px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.teachers .r1 b { font-size: 26px; }
+.teachers div > span { color: var(--soft); font-size: 15px; }
 
 .suns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 6px; margin: 0 0 10px; padding: 0; list-style: none; text-align: center; font-size: 14px; }
 .suns svg { display: block; width: 100%; max-width: 50px; margin: 0 auto 2px; }
@@ -71,7 +78,7 @@ button { font: 700 18px var(--tc); color: var(--ink); cursor: pointer; border-ra
 .themes .c { color: var(--soft); font-size: 15px; }
 
 .badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 14px; margin: 0; padding: 0; list-style: none; text-align: center; }
-.badges img { width: 128px; margin: 0 auto 4px; }
+.badges img { width: 150px; margin: 0 auto 4px; }
 .badges b { display: block; font-weight: 800; }
 .badges span { text-wrap: balance; display: block; color: var(--soft); font-size: 14px; line-height: 1.5; }
 

@@ -74,17 +74,28 @@
   };
 
   const pic = (src, w, h, cls = '') => { const i = el('img', cls); i.src = `img/${src}.webp`; i.width = w; i.height = h; i.alt = ''; return i; };
-  // 老師照片合併在一張圖，加密資料裡只寫第幾格（每列 8 格）
-  const faces = tp => (tp || []).filter(i => i >= 0).map(i => {
-    const d = el('div', 'face'); d.style.backgroundPosition = `${(i % 8) / 7 * 100}% ${-Math.floor(i / 8) * 88}px`; return d;
-  });
+  // 老師照片合併在一張圖，加密資料裡只寫第幾格（每列 8 格）；沒有照片就顯示名字的第一個字母
+  function facePic(i, name) {
+    const d = el('div', 'face'); d.setAttribute('aria-hidden', 'true');
+    if (i >= 0) d.style.backgroundPosition = `${-(i % 8)}em ${-Math.floor(i / 8)}em`;
+    else { d.classList.add('none'); d.append(el('span', '', name[0])); }
+    return d;
+  }
+  // 各類課程的百分比，加起來剛好 100
+  function shares(list, total) {
+    const raw = list.map(c => c / total * 100), p = raw.map(Math.floor);
+    const order = raw.map((x, i) => i).sort((a, b) => (raw[b] - p[b]) - (raw[a] - p[a]));
+    for (let i = 0, rest = 100 - p.reduce((a, x) => a + x, 0); i < rest; i++) p[order[i]]++;
+    return p;
+  }
+  const pct = (p, c) => (c && !p ? '不到 1%' : `${p}%`);
   const block = (title, ...kids) => el('section', 'block', el('h2', '', title), ...kids);
   const dateText = d => { const [y, m, day] = d.split('-').map(Number); return `${y} 年 ${m} 月 ${day} 日`; };
 
-  function kindRow(name, count, total, color, detail) {
+  function kindRow(name, count, total, share, color, detail) {
     const bar = el('div', 'bar', svg('svg', { viewBox: '0 0 100 10', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
       svg('rect', { x: 0, y: 0, width: count / total * 100, height: 10, fill: color })));
-    const li = el('li', '', el('span', 'k', name), el('span', 'v', String(count), el('small', '', '堂')), bar);
+    const li = el('li', '', el('span', 'k', name), el('span', 'v', String(count), el('small', '', '堂'), el('span', 'p', pct(share, count))), bar);
     if (detail) li.append(el('span', 'd', detail));
     return li;
   }
@@ -92,19 +103,24 @@
   function show(r) {
     const h1 = el('h1', '', r.names.join('、')); h1.tabIndex = -1;
     const top = el('header', 'top', h1, el('p', 'sub', '2026 學習年報'),
-      el('p', 'total', '今年上了', el('b', '', String(r.total)), '堂課'));
+      el('p', 'total', '今年上了', el('b', '', String(r.total)), '堂課'),
+      el('p', 'since', `第一堂課在 ${dateText(r.first)}`));
 
     const s = r.split, parts = [s.star && `星際夢想號 ${s.star} 堂`, s.door && `學習任意門 ${s.door} 堂`].filter(Boolean).join('、');
+    const sh = shares([r.n.one, r.n.group, r.n.theme, r.n.v4], r.total);
     const kinds = el('ul', 'kinds',
-      kindRow('一對一', r.n.one, r.total, '#6dd2e6'),
-      kindRow('團班', r.n.group, r.total, '#b7d63e', parts),
-      kindRow('主題課', r.n.theme, r.total, '#ff6b94'),
-      kindRow('1v4 小班', r.n.v4, r.total, '#ffd21a'));
+      kindRow('一對一', r.n.one, r.total, sh[0], '#6dd2e6'),
+      kindRow('團班', r.n.group, r.total, sh[1], '#b7d63e', parts),
+      kindRow('主題課', r.n.theme, r.total, sh[2], '#ff6b94'),
+      kindRow('1v4 小班', r.n.v4, r.total, sh[3], '#ffd21a'));
 
-    const facts = el('dl', 'facts');
-    if (r.teacher.length) facts.append(el('div', 'teacher', ...faces(r.tp), el('dt', '', '最常上課的老師'),
-      el('dd', '', r.teacher.join('、'), el('small', '', r.teacher.length > 1 ? `各一起上了 ${r.teacherCount} 堂課` : `一起上了 ${r.teacherCount} 堂課`))));
-    facts.append(el('div', '', el('dt', '', '2026 年的第一堂課'), el('dd', '', dateText(r.first))));
+    const tc = r.tc || [];
+    const teachers = el('ol', 'teachers', ...r.teacher.map((name, i) => {
+      const rank = tc.length ? tc.indexOf(tc[i]) + 1 : i + 1;   // 堂數相同就同名次
+      const li = el('li', `r${rank}`, el('span', 'rank', String(rank)), facePic(r.tp?.[i] ?? -1, name), el('div', '', el('b', '', name)));
+      if (tc[i]) li.lastChild.append(el('span', '', `${tc[i]} 堂，佔全部的 ${pct(Math.round(tc[i] / r.total * 100), tc[i])}`));
+      return li;
+    }));
 
     const suns = el('ul', 'suns', ...r.months.map((c, i) => {
       const li = el('li', '', sun(c ? '#ffd21a' : '#e9e6dc', c ? face() : []), `${i + 1} 月`);
@@ -117,15 +133,15 @@
       : el('p', 'note', '今年還沒有參加主題課。每個月都有新主題，歡迎來玩！');
 
     const badges = el('ul', 'badges', ...r.badges.filter(b => BADGES[b]).map(b => {
-      const [n, d] = BADGES[b]; return el('li', '', pic(`badge-${b}`, 240, 240), el('b', '', n), el('span', '', d));
+      const [n, d] = BADGES[b]; return el('li', '', pic(`badge-${b}`, 320, 320), el('b', '', n), el('span', '', d));
     }));
 
     const back = el('button', '', '查詢另一位學生'); back.type = 'button';
     back.addEventListener('click', () => { report.replaceChildren(); report.hidden = true; login.hidden = false; scrollTo(0, 0); $('name').focus(); });
-    const end = el('footer', 'end', pic('bye', 560, 480), el('p', 'bye', '謝謝你們的 2026，明年見！'),
+    const end = el('footer', 'end', pic('bye', 560,509), el('p', 'bye', '謝謝你們的 2026，明年見！'),
       el('p', 'note', '課程統計到 2026 年 12 月 26 日。' + (r.names.length > 1 ? '兄弟姊妹共用同一個帳號，所以這份年報是大家合起來的紀錄。' : '')), back);
 
-    report.replaceChildren(pic('cheer', 1200, 675, 'cheer'), top, block('上了哪些課', kinds), block('老師和第一堂課', facts),
+    report.replaceChildren(pic('cheer', 1200,675, 'cheer'), top, block('上了哪些課', kinds), ...(r.teacher.length ? [block(r.teacher.length > 1 ? `最常上課的老師前 ${r.teacher.length} 名` : '最常上課的老師', teachers)] : []),
       block('每個月的小太陽', suns, el('p', 'note', `有上課的月份會亮起來，今年亮了 ${lit} 個。`)),
       block('參加過的月主題', themes), block('獲得的徽章', badges), end);
     login.hidden = true; report.hidden = false; scrollTo(0, 0); h1.focus({ preventScroll: true });
