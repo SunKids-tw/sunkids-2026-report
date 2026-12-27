@@ -74,6 +74,10 @@
   };
 
   const pic = (src, w, h, cls = '') => { const i = el('img', cls); i.src = `img/${src}.webp`; i.width = w; i.height = h; i.alt = ''; return i; };
+  // 老師照片合併在一張圖，加密資料裡只寫第幾格（每列 8 格）
+  const faces = tp => (tp || []).filter(i => i >= 0).map(i => {
+    const d = el('div', 'face'); d.style.backgroundPosition = `${(i % 8) / 7 * 100}% ${-Math.floor(i / 8) * 88}px`; return d;
+  });
   const block = (title, ...kids) => el('section', 'block', el('h2', '', title), ...kids);
   const dateText = d => { const [y, m, day] = d.split('-').map(Number); return `${y} 年 ${m} 月 ${day} 日`; };
 
@@ -98,7 +102,7 @@
       kindRow('1v4 小班', r.n.v4, r.total, '#ffd21a'));
 
     const facts = el('dl', 'facts');
-    if (r.teacher.length) facts.append(el('div', '', el('dt', '', '最常上課的老師'),
+    if (r.teacher.length) facts.append(el('div', 'teacher', ...faces(r.tp), el('dt', '', '最常上課的老師'),
       el('dd', '', r.teacher.join('、'), el('small', '', r.teacher.length > 1 ? `各一起上了 ${r.teacherCount} 堂課` : `一起上了 ${r.teacherCount} 堂課`))));
     facts.append(el('div', '', el('dt', '', '2026 年的第一堂課'), el('dd', '', dateText(r.first))));
 

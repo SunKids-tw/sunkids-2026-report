@@ -54,6 +54,8 @@ button { font: 700 18px var(--tc); color: var(--ink); cursor: pointer; border-ra
 .bar svg { display: block; width: 100%; height: 100%; }
 
 .facts { display: grid; gap: 18px; margin: 0; }
+.teacher { display: flow-root; }
+.face { float: left; width: 88px; height: 88px; margin: 3px 16px 3px 3px; border-radius: 50%; box-shadow: 0 0 0 3px var(--yellow); background: #f4f1e8 url(img/teachers.webp) 0 0 / 704px auto no-repeat; }
 .facts dt { color: var(--soft); font-size: 15px; }
 .facts dd { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
 .facts dd small { display: block; font-size: 15px; font-weight: 400; color: var(--soft); }
