@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffd21a">
+<title>Sun Kids 2026 學習年報</title>
+<link rel="icon" href="img/icon.webp" type="image/webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="login">
+    <img class="scene" src="img/hero.webp" width="1200" height="675" alt="Mia、Leo 和 Toby 在公園玩球">
+    <div class="entry">
+      <img class="logo" src="img/logo.webp" width="480" height="324" alt="Sun Kids">
+      <h1>2026 學習年報</h1>
+      <p class="lead">一起看看孩子這一年的學習紀錄。</p>
+      <form id="form" autocomplete="off" novalidate>
+        <label for="name">學生中文姓名</label>
+        <input id="name" type="text" maxlength="20" autocapitalize="off" spellcheck="false" aria-describedby="msg">
+        <label for="last4">家長手機末 4 碼</label>
+        <input id="last4" type="text" inputmode="numeric" maxlength="4" aria-describedby="msg">
+        <p id="msg" role="alert"></p>
+        <button id="go" type="submit">查看年報</button>
+      </form>
+    </div>
+  </section>
+  <section id="report" hidden></section>
+  <noscript><p class="entry">請開啟瀏覽器的 JavaScript 功能，才能查看年報。</p></noscript>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

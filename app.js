@@ -1,0 +1,129 @@
+'use strict';
+(() => {
+  const ITER = 600000;
+  const $ = id => document.getElementById(id);
+  const form = $('form'), msg = $('msg'), go = $('go'), login = $('login'), report = $('report');
+  const linkKey = () => new URLSearchParams(location.hash.slice(1)).get('k') || '';
+
+  // 必須和產生資料時的規則一致
+  const normName = s => s.normalize('NFKC').replace(/[\s·．.]/g, '').replace(/姸/g, '妍').toLowerCase();
+  const digits = s => s.normalize('NFKC').replace(/\D/g, '');
+
+  const NO_LINK = '這個網址不完整。請從 Sun Kids 傳給您的訊息，重新點開年報連結。';
+  if (!linkKey()) msg.textContent = NO_LINK;
+
+  async function lookup(name, last4) {
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey('raw', enc.encode(`${normName(name)}|${last4}`), 'PBKDF2', false, ['deriveBits']);
+    const k = new Uint8Array(await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(`sunkids-2026|${linkKey()}`), iterations: ITER }, base, 384));
+    const id = [...k.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join('');
+    const res = await fetch(`data/${id[0]}.json`);
+    if (!res.ok) throw new Error('network');
+    const blob = (await res.json())[id];
+    if (!blob) return null;
+    const raw = Uint8Array.from(atob(blob), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', k.slice(16), 'AES-GCM', false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('name').value, last4 = digits($('last4').value);
+    msg.textContent = '';
+    if (!linkKey()) { msg.textContent = NO_LINK; return; }
+    if (!normName(name)) { msg.textContent = '請輸入學生中文姓名。'; $('name').focus(); return; }
+    if (last4.length !== 4) { msg.textContent = '請輸入 4 個數字的手機末 4 碼。'; $('last4').focus(); return; }
+    go.disabled = true; go.textContent = '正在打開年報…';
+    try {
+      const r = await lookup(name, last4);
+      if (r) { form.reset(); show(r); }
+      else msg.textContent = '找不到這份年報。請確認姓名和 17FIT 上的一樣，並使用當初登記的手機號碼；還是找不到，請私訊 Sun Kids 小編。';
+    } catch {
+      msg.textContent = '年報沒有順利打開。請檢查網路後再試一次。';
+    }
+    go.disabled = false; go.textContent = '查看年報';
+  });
+
+  // ---- 畫面 ----
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
+  const svg = (tag, at, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); n.append(...kids); return n; };
+
+  // Logo 的太陽：圓臉＋12 片圓角光芒
+  function sun(color, center) {
+    const s = svg('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' });
+    for (let i = 0; i < 12; i++) s.append(svg('rect', { x: 44, y: 3, width: 12, height: 14, rx: 4, fill: color, transform: `rotate(${i * 30} 50 50)` }));
+    s.append(svg('circle', { cx: 50, cy: 50, r: 30, fill: color }), ...center);
+    return s;
+  }
+  const face = () => [
+    svg('ellipse', { cx: 40, cy: 45, rx: 2.6, ry: 4, fill: '#34383f' }), svg('ellipse', { cx: 60, cy: 45, rx: 2.6, ry: 4, fill: '#34383f' }),
+    svg('path', { d: 'M37 56 Q50 68 63 56', fill: 'none', stroke: '#34383f', 'stroke-width': 3, 'stroke-linecap': 'round' })];
+
+  const BADGES = {
+    full: ['全年不缺課', '12 個月都有來上課'],
+    theme: ['主題課達人', '參加 5 堂以上主題課'],
+    hundred: ['百堂達人', '全年上滿 100 堂課'],
+    one: ['一對一專注星', '完成 50 堂以上一對一'],
+    group: ['團班之星', '參加 20 堂以上團班'],
+    v4: ['1v4 好隊友', '參加 10 堂以上 1v4'],
+    foreign: ['外師交流家', '和外師上滿 20 堂課'],
+    shine: ['閃亮之星', '今年一起學英文'],
+  };
+
+  const pic = (src, w, h, cls = '') => { const i = el('img', cls); i.src = `img/${src}.webp`; i.width = w; i.height = h; i.alt = ''; return i; };
+  const block = (title, ...kids) => el('section', 'block', el('h2', '', title), ...kids);
+  const dateText = d => { const [y, m, day] = d.split('-').map(Number); return `${y} 年 ${m} 月 ${day} 日`; };
+
+  function kindRow(name, count, total, color, detail) {
+    const bar = el('div', 'bar', svg('svg', { viewBox: '0 0 100 10', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+      svg('rect', { x: 0, y: 0, width: count / total * 100, height: 10, fill: color })));
+    const li = el('li', '', el('span', 'k', name), el('span', 'v', String(count), el('small', '', '堂')), bar);
+    if (detail) li.append(el('span', 'd', detail));
+    return li;
+  }
+
+  function show(r) {
+    const h1 = el('h1', '', r.names.join('、')); h1.tabIndex = -1;
+    const top = el('header', 'top', h1, el('p', 'sub', '2026 學習年報'),
+      el('p', 'total', '今年上了', el('b', '', String(r.total)), '堂課'));
+
+    const s = r.split, parts = [s.star && `星際夢想號 ${s.star} 堂`, s.door && `學習任意門 ${s.door} 堂`].filter(Boolean).join('、');
+    const kinds = el('ul', 'kinds',
+      kindRow('一對一', r.n.one, r.total, '#6dd2e6'),
+      kindRow('團班', r.n.group, r.total, '#b7d63e', parts),
+      kindRow('主題課', r.n.theme, r.total, '#ff6b94'),
+      kindRow('1v4 小班', r.n.v4, r.total, '#ffd21a'));
+
+    const facts = el('dl', 'facts');
+    if (r.teacher.length) facts.append(el('div', '', el('dt', '', '最常上課的老師'),
+      el('dd', '', r.teacher.join('、'), el('small', '', r.teacher.length > 1 ? `各一起上了 ${r.teacherCount} 堂課` : `一起上了 ${r.teacherCount} 堂課`))));
+    facts.append(el('div', '', el('dt', '', '2026 年的第一堂課'), el('dd', '', dateText(r.first))));
+
+    const suns = el('ul', 'suns', ...r.months.map((c, i) => {
+      const li = el('li', '', sun(c ? '#ffd21a' : '#e9e6dc', c ? face() : []), `${i + 1} 月`);
+      li.setAttribute('aria-label', `${i + 1} 月 ${c} 堂`); return li;
+    }));
+    const lit = r.months.filter(Boolean).length;
+
+    const themes = r.themes.length
+      ? el('ul', 'themes', ...r.themes.map(t => el('li', '', el('span', 'm', `${t.m} 月`), el('div', '', el('div', 't', t.t), el('div', 'c', t.c.join('、'))))))
+      : el('p', 'note', '今年還沒有參加主題課。每個月都有新主題，歡迎來玩！');
+
+    const badges = el('ul', 'badges', ...r.badges.filter(b => BADGES[b]).map(b => {
+      const [n, d] = BADGES[b]; return el('li', '', pic(`badge-${b}`, 240, 240), el('b', '', n), el('span', '', d));
+    }));
+
+    const back = el('button', '', '查詢另一位學生'); back.type = 'button';
+    back.addEventListener('click', () => { report.replaceChildren(); report.hidden = true; login.hidden = false; scrollTo(0, 0); $('name').focus(); });
+    const end = el('footer', 'end', pic('bye', 560, 480), el('p', 'bye', '謝謝你們的 2026，明年見！'),
+      el('p', 'note', '課程統計到 2026 年 12 月 26 日。' + (r.names.length > 1 ? '兄弟姊妹共用同一個帳號，所以這份年報是大家合起來的紀錄。' : '')), back);
+
+    report.replaceChildren(pic('cheer', 1200, 675, 'cheer'), top, block('上了哪些課', kinds), block('老師和第一堂課', facts),
+      block('每個月的小太陽', suns, el('p', 'note', `有上課的月份會亮起來，今年亮了 ${lit} 個。`)),
+      block('參加過的月主題', themes), block('獲得的徽章', badges), end);
+    login.hidden = true; report.hidden = false; scrollTo(0, 0); h1.focus({ preventScroll: true });
+  }
+})();
